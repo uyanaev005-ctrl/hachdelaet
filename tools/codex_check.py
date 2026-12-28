@@ -14,7 +14,7 @@ def say(ok, what, fix=""):
 
 
 say(sys.version_info >= (3, 11), f"Python {sys.version.split()[0]} (нужен 3.11+)")
-for mod, pkg in (("numpy", "numpy"), ("cv2", "opencv-python"), ("PIL", "pillow"), ("scipy", "scipy"), ("playwright", "playwright")):
+for mod, pkg in (("numpy", "numpy"), ("cv2", "opencv-python-headless"), ("PIL", "pillow"), ("scipy", "scipy"), ("playwright", "playwright")):
     try: importlib.import_module(mod); ok = True
     except Exception: ok = False
     say(ok, f"пакет {pkg}", f"pip install {pkg}")

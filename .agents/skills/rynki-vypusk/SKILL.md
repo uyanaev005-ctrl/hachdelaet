@@ -31,11 +31,9 @@ description: Полный выпуск длинного ролика канал�
 - `dialogue.txt`: строки `A: текст`, порядок = нумерация реплик. `voice.json` скопировать из прошлого выпуска,
   `groups` — по главам, ≤10–12 реплик в группе.
 - ВАЖНО: сначала закоммить и запушить `voice.json`, потом `dialogue.txt` (иначе `tts.yml` озвучит построчно не тем голосом).
-- Ждать `gh run list --workflow tts.yml -L 1`, `git pull`. Потом:
+- Ждать `gh run list --workflow tts.yml -L 1`, потом `git pull` и:
   ```
-  python3 pipeline/group_mix.py episodes/markets_n0N
-  cd episodes/markets_n0N/audio && python3 ../../../pipeline/debreath.py voice_final.wav /tmp/db.wav --db 8
-  # loudnorm в два прохода, linear=true, I=-14 TP=-1.5 → voice_chain.wav (−15 из-за пиков — нормально, финал всё равно −14)
+  python3 pipeline/mk/voice_prep.py episodes/markets_n0N         # главы → voice_chain.wav (−14…−15 LUFS — нормально, финал всё равно −14)
   python3 pipeline/mk/script2beats.py episodes/markets_n0N       # beats.json + заготовка shots.json
   ```
 - Проверь виды кусков в `beats.json` ДО аудио для HeyGen: где кадр начинается стоком, а кончается ведущим, — ставь `host`
@@ -49,6 +47,12 @@ description: Полный выпуск длинного ролика канал�
 - `python3 pipeline/mk/heygen_ingest.py episodes/markets_n0N <heygen.mp4>` (сдвиг +0,8 с, режет по `heygen_cuts.json`).
 
 ## 4. Материалы (пока владелец делает HeyGen)
+- **Что ставить, по порядку** (владелец 18.12): 1) реальные люди и события — живое видео с YouTube или хроники, без звука;
+  2) сцена из жизни — сток РОВНО по смыслу фразы; 3) цифры и расчёты — анимация; 4) статья — только как доказательство.
+  Одно событие показываем одним способом. Каждый клип смотреть по кадрам (начало, середина, конец): без чужих людей и склеек внутри.
+- Облегчённая копия репозитория: папки выпуска (`episodes/`, `samples/news/`, `samples/music/`, `samples/clips/`, `samples/anim/` + `markets_n0N`)
+  сначала добавить через `git sparse-checkout add …`, иначе результаты GitHub Actions не появятся на диске.
+- Клипы, анимации (`*.mp4`, `*.mov`) и видео HeyGen в git не хранятся — только на компьютере, где собирается ролик.
 - **Статьи** («прожектор», без надписей поверх): `jobs/news/markets_n0N.json` `{"out_dir": "samples/news/markets_n0N", "items":[{id,url,highlight:[точная фраза со страницы]}]}`.
   Точную фразу брать со страницы (веб-поиск/чтение). Пересъёмка: удалить png/json и снова тронуть job.
 - **Музыка**: `jobs/eleven_music/markets_n0N.json` — по 2 варианта hook / mid / outro (промпты как в №8).
@@ -67,7 +71,7 @@ description: Полный выпуск длинного ролика канал�
   2–4 слова, *звёздочки* = оранжевый; плашка подписки — `{"type":"anim","name":"n<N>_podpiska","t":0}`), `tg_at`, `endscreen` + `tail` у последней реплики.
   ПРАВКИ ВЛАДЕЛЬЦА 19.12: никаких надписей и субтитров на стоках и статьях; тезисы на ведущем по словам; в конце нет «следующий ролик».
 - **Музыка по местам**: `python3 pipeline/mk/music_supervisor.py propose episodes/markets_n0N samples/music/markets_n0N --mid <начало главы 4>,<+85 с> --mid-drop <+0,5> --outro-start <первое слово финала> --write`,
-  затем `calibrate`, проверка — `check`.
+  затем `calibrate episodes/markets_n0N`, проверка — `check episodes/markets_n0N <папка>`.
 
 ## 5. Приёмка ДО рендера (обязательно, три роли параллельно)
 `rynki_priemka_uderzhanie` (правит только shots.json), `rynki_priemka_motion` (правит только build_n<N>.py и перерендеривает сцены),
@@ -87,4 +91,4 @@ SPEED=1.1 python3 pipeline/mk/lazy_ep.py episodes/markets_n0N final <папка>
 - `split -b 95m -d final.mp4 v/<имя>.mp4.part` → push в свою ветку `media/release-<tag>` (отдельный git init) →
   `jobs/release/<имя>.json` `{tag, branch, prefix, name, sha256, title, notes}` → `release.yml`. Ссылка: `gh api repos/<repo>/releases/tags/<tag>`.
 - `python3 pipeline/deliver.py --title … --slug … --video final.mp4 --desc episodes/markets_n0N/description.md --note "<ссылка 1080p> + напоминание: конечная заставка ~13 с, «1 видео + подписка», «Самое новое видео»"`.
-- Строку выпуска в журнале паспорта обновить. Публикация (publish.py) — только когда владелец скажет.
+- Строку выпуска в журнале паспорта обновить. На YouTube владелец выкладывает сам; `publish.py` не запускать без его прямого слова.
