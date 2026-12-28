@@ -743,12 +743,6 @@ def render(ep, od, only=None, still=False):
 
 
 # ---------------- Telegram ----------------
-def _tgv():
-    sys.path.insert(0, "/home/claude/w/tg"); sys.path.insert(0, "/home/claude/w/mock")
-    import tg_variants as TV
-    return TV
-
-
 def tg_side():
     av = "assets/brand/tradevoker_avatar.png"
     from PIL import ImageDraw
