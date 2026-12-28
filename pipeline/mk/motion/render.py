@@ -42,12 +42,15 @@ class Scene:
     def __init__(self, style, beats, end):
         from playwright.sync_api import sync_playwright
         self._pw = sync_playwright().start()
-        self.browser = self._pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=CHROME_ARGS)
+        # Chrome: $CHROME_PATH → /usr/bin/google-chrome → Chromium из playwright (Codex/Windows/Mac — 28.12)
+        exe = os.environ.get("CHROME_PATH") or ("/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None)
+        self.browser = self._pw.chromium.launch(**({"executable_path": exe} if exe else {}), args=CHROME_ARGS)
         self.page = self.browser.new_page(viewport={"width": 1920, "height": 1080}, device_scale_factor=1)
         errs = []
         self.page.on("pageerror", lambda e: errs.append(str(e)))
         self.page.on("console", lambda m: m.type == "error" and errs.append(m.text))
-        self.page.goto("file://" + style_path(style))
+        from pathlib import Path
+        self.page.goto(Path(style_path(style)).resolve().as_uri())
         self.page.wait_for_function("window.M && typeof SCENE !== 'undefined'", timeout=10000)
         if end is None:   # место со своей длительностью (SCENE.dur) — берём её
             end = self.page.evaluate("typeof SCENE.dur === 'number' ? SCENE.dur : null") or DEF_END

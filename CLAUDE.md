@@ -42,3 +42,8 @@ First-time setup: `docs/SETUP.md`.
 - `LUMEAN_API_KEY` — TTS (ElevenLabs via Lumean)
 - `TELEGRAM_BOT_TOKEN` — delivery bot
 - `UPLOAD_POST_API_KEY` — publishing
+
+## Codex (с 28.12.2026)
+- Владелец делает видео и в Codex. Для него `AGENTS.md` и `.codex/agents/*.toml` собираются из этого файла и `.claude/agents/` — после правки
+  CLAUDE.md или ролей запусти `python3 tools/codex_sync.py` и закоммить вместе. Процесс «Рынков» с командами — навык `.agents/skills/rynki-vypusk/SKILL.md`
+  (новые уроки выпуска дописывать туда же). Подробно — `docs/CODEX.md`.
